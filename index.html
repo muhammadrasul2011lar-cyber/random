@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random O‘quvchi Tanlash</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  transition: background 3s linear;
+}
+
+.container {
+  text-align: center;
+  width: 90%;
+  max-width: 900px;
+  padding: 30px;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+button {
+  padding: 15px 25px;
+  font-size: 18px;
+  margin: 10px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.25);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  transition: transform 0.2s, background-color 0.3s;
+}
+button:hover { transform: scale(1.05); }
+.active { background-color: #2196F3; color:white; }
+
+.modal {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%) scale(0.8);
+  width: 70%;
+  max-width: 350px;
+  padding: 30px 20px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(15px);
+  border-radius: 20px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease, transform 1s ease;
+  z-index: 100;
+}
+.modal.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) scale(1);
+}
+.modal h2 { font-size: 24px; color: black; margin:0; }
+
+#modal1 { top: 40%; }
+#modal2 { top: 55%; }
+
+@media (max-width: 600px) {
+  button { font-size: 16px; padding: 12px 20px; }
+  .modal { padding: 20px 15px; }
+  #modal1 { top: 35%; }
+  #modal2 { top: 50%; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Random O‘quvchi Tanlash</h1>
+
+<p>Mode tanlang:</p>
+<button id="girlsBtn">Qizlar</button>
+<button id="boysBtn">O‘g‘il bolalar</button>
+<button id="mixedBtn">Aralash</button>
+
+<p>
+  <button id="oneBtn">1 kishi</button>
+  <button id="twoBtn">2 kishi</button>
+</p>
+
+<button id="pickBtn">Topish</button>
+</div>
+
+<div class="modal" id="modal1"><h2></h2></div>
+<div class="modal" id="modal2"><h2></h2></div>
+
+<script>
+let girls = ["Abdurahimova Zulayho","Alixonova Muqaddasxon","Bahodirjonova Sojida","Begijonova Robiya","Ibragimova Shoxsanam","Madaminxojayeva Munisa","Muxtorjonova Oydinoy","O'ktamova Shirinoy","Qobiljonova Mohlaroy","Tolqinboyeva Oisha","Ziyohiddinova Oisha"];
+let boys = ["Abduhalilova Shukrona","Ahmadjonov Abdulloh","Ahmadzulunov Abdunazar","Ashurboyev Saydjalol","Ma'rufjonov Nabijon","Nizomov Muhammadaziz","Odiljonov Ubaydulloh","Qodirjonov Muhammadali","Qosimov Muhammadrasul","Rafuqjonov Abdulboriy","Rafuqjonov Abdurahmon","Sobirov Muhammadsodiq","Tolqinboyev Abdulloh","Ubaydullayev Muhammadyusuf","Yoqubjonov Mominjon"];
+
+let mode="mixed";
+let count=1;
+
+const modeBtns = ["girlsBtn","boysBtn","mixedBtn"];
+modeBtns.forEach(id=>document.getElementById(id).onclick=()=>setMode(id));
+
+const countBtns=["oneBtn","twoBtn"];
+countBtns.forEach(id=>document.getElementById(id).onclick=()=>setCount(id));
+
+document.getElementById("pickBtn").onclick=pickStudent;
+
+function setMode(id){
+  if(id==="girlsBtn") mode="girls";
+  else if(id==="boysBtn") mode="boys";
+  else mode="mixed";
+  modeBtns.forEach(b=>document.getElementById(b).classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function setCount(id){
+  count=(id==="oneBtn")?1:2;
+  countBtns.forEach(b=>document.getElementById(b).classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+// Ranglar palitralari
+let girlColors = ["#ff9a9e","#fad0c4","#fbc2eb","#a6c1ee","#ffecd2","#fcb69f","#f79ca4","#ffb6b9","#ff99cc","#ffc0cb","#ffb3b3","#f4c2c2"];
+let boyColors = ["#a1c4fd","#c2e9fb","#96d6ff","#5bc0de","#00bfff","#00ffcc","#00fa9a","#7fffd4","#40e0d0","#00ffff","#87cefa","#4682b4"];
+let mixedColors = girlColors.slice(0,6).concat(boyColors.slice(0,6));
+
+let modalTimeouts = {};
+let bgColors = mixedColors.slice(); // default aralash
+let bgIndex = 0;
+
+// Background loop animatsiyasi doimo
+function backgroundLoop(){
+  document.body.style.background = bgColors[bgIndex];
+  bgIndex = (bgIndex+1)%bgColors.length;
+  setTimeout(backgroundLoop,3000/bgColors.length);
+}
+backgroundLoop();
+
+function pickStudent(){
+  let pool=[];
+  if(mode==="girls") pool=[...girls];
+  else if(mode==="boys") pool=[...boys];
+  else pool=[...girls,...boys];
+
+  let selected=[];
+
+  if(count===1){
+    let rand=Math.floor(Math.random()*pool.length);
+    selected.push(pool[rand]);
+    showModal("modal1",selected[0]);
+  }else if(count===2){
+    if(mode==="mixed"){
+      let girl=girls[Math.floor(Math.random()*girls.length)];
+      let boy=boys[Math.floor(Math.random()*boys.length)];
+      selected.push(girl,boy);
+      showModal("modal1",girl);
+      showModal("modal2",boy);
+    }else{
+      if(pool.length>=2){
+        let idx1=Math.floor(Math.random()*pool.length);
+        let temp=pool.splice(idx1,1);
+        let idx2=Math.floor(Math.random()*pool.length);
+        let temp2=pool.splice(idx2,1);
+        selected.push(temp[0],temp2[0]);
+        showModal("modal1",temp[0]);
+        showModal("modal2",temp2[0]);
+      }
+    }
+  }
+
+  // Tanlovga qarab background ranglari
+  if(mode==="girls") bgColors=girlColors.slice();
+  else if(mode==="boys") bgColors=boyColors.slice();
+  else bgColors=mixedColors.slice();
+}
+
+function showModal(modalId,text){
+  const modal=document.getElementById(modalId);
+  modal.querySelector("h2").innerText=text;
+  modal.classList.add("show");
+  if(modalTimeouts[modalId]) clearTimeout(modalTimeouts[modalId]);
+  modalTimeouts[modalId] = setTimeout(()=>modal.classList.remove("show"),10000);
+}
+</script>
+
+</body>
+</html>
